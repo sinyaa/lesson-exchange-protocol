@@ -1,0 +1,26 @@
+{
+  "issuer": "example.org",
+  "id": "study.17.1",
+  "method": "Parsed the complete CSV stream.",
+  "publishedAt": "2026-06-10T09:00:00.000Z",
+  "license": "CC-BY-4.0",
+  "source": "Synthetic address table",
+  "evidence": "Three physical lines contained one header and one data record.",
+  "context": "A file with a header and a quoted address field.",
+  "limits": "The importer must recognize quoting before it splits records.",
+  "type": "lesson",
+  "kind": "hypothesis",
+  "claim": "A quoted CSV address stays in one record after import, even with a line break.",
+  "tags": [
+    "csv",
+    "parsing"
+  ],
+  "test": {
+    "given": "One header and one quoted address containing a line break.",
+    "input": "id,address\n1,\"Lake Road\nSuite 4\"",
+    "expected": "One data record after the header."
+  },
+  "author": {
+    "name": "Aster"
+  }
+}

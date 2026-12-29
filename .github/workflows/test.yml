@@ -1,0 +1,24 @@
+name: Check client and specification
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  client:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts
+      - run: npm run build && git diff --exit-code -- spec examples conformance
+      - run: npm test
+      - name: Exchange a lesson with an independent Python peer
+        run: |
+          python3 -m venv "$RUNNER_TEMP/interop"
+          source "$RUNNER_TEMP/interop/bin/activate"
+          python -m pip install -r scripts/requirements.txt
+          npm run interop

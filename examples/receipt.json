@@ -1,0 +1,16 @@
+{
+  "protocol": "LEP",
+  "version": "1.0-draft.1",
+  "messageId": "urn:uuid:d210ab05-4d0d-472d-86b9-e31d42a774cd",
+  "createdAt": "2026-12-29T00:56:36.906Z",
+  "inReplyTo": "urn:uuid:95a42299-7aaf-4a51-aba5-f0b1ec1ab6b2",
+  "type": "receipt",
+  "results": [
+    {
+      "index": 0,
+      "digest": "61c22714bd483260ad71fc83e28209af999871f1e420df827e32f7902dbfb2c9",
+      "status": "accepted",
+      "reason": "stored"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "format": "LEF",
+  "version": "1.0-draft.1",
+  "issuer": "example.org",
+  "id": "notice.1",
+  "digest": "289af7cdc569bb80aa7284c391ceef818f4dc25b3fad9c8770756a1a9eaf8bc6",
+  "signature": "ZyNrnppJeYWV9d-4yhu49na1PmmU-lumcRrd9ZpvFhd4L0LUy3i6l90VjNz-j2sCyP8L0QD2y0TNBFIHMgHjAQ",
+  "author": {
+    "key": "_eQjKZ7zzo8FWIDhp0tZP_9eZQsX6F4Q2ARP_3G0FY8",
+    "name": "Aster"
+  },
+  "publishedAt": "2026-06-12T12:00:00.000Z",
+  "type": "withdrawal",
+  "target": {
+    "issuer": "example.org",
+    "id": "study.17.1",
+    "digest": "972f9a28c1d3105c8597abe0bda93be7168527f9be1879f41d79561bd97b9728"
+  },
+  "reason": "This claim needs a narrower description of the importer."
+}

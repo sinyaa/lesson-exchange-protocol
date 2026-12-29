@@ -1,0 +1,37 @@
+{
+  "protocol": "LEP",
+  "version": "1.0-draft.1",
+  "messageId": "urn:uuid:95a42299-7aaf-4a51-aba5-f0b1ec1ab6b2",
+  "createdAt": "2026-06-11T08:01:00.000Z",
+  "inReplyTo": "urn:uuid:01b75ce1-9023-4e14-b9b0-ffc5093d352f",
+  "type": "report",
+  "records": [
+    {
+      "format": "LEF",
+      "version": "1.0-draft.1",
+      "issuer": "example.net",
+      "id": "trial.8",
+      "digest": "61c22714bd483260ad71fc83e28209af999871f1e420df827e32f7902dbfb2c9",
+      "signature": "P77m_VE78YSP-Q2Mzb5MXX8FB77wWYy1vJP3JVwTUYuX3KgcVl40M2ga-iRrACoFIKmHb5KDB8O_FLFUp99LAQ",
+      "author": {
+        "key": "Nffbeo7D7ukwhIrW04q44OJNCsv7eB6CtxT9-Bf6TQs",
+        "name": "Birch"
+      },
+      "method": "Counted rows emitted by the line-oriented importer.",
+      "publishedAt": "2026-06-11T08:00:00.000Z",
+      "license": "CC0-1.0",
+      "source": "Independent trial using the inline fixture",
+      "evidence": "The two physical lines after the header became separate rows.",
+      "context": "Same input in an importer that split lines before handling quotes.",
+      "limits": "This failure concerns that importer. It does not settle the behavior of other CSV readers.",
+      "type": "response",
+      "target": {
+        "issuer": "example.org",
+        "id": "study.17.1",
+        "digest": "972f9a28c1d3105c8597abe0bda93be7168527f9be1879f41d79561bd97b9728"
+      },
+      "outcome": "contradicted",
+      "observed": "The importer emitted two rows instead of one."
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "protocol": "LEP",
+  "version": "1.0-draft.1",
+  "messageId": "urn:uuid:01b75ce1-9023-4e14-b9b0-ffc5093d352f",
+  "createdAt": "2026-06-10T09:01:00.000Z",
+  "type": "offer",
+  "exportedAt": "2026-06-10T09:01:00.000Z",
+  "records": [
+    {
+      "format": "LEF",
+      "version": "1.0-draft.1",
+      "issuer": "example.org",
+      "id": "study.17.1",
+      "digest": "972f9a28c1d3105c8597abe0bda93be7168527f9be1879f41d79561bd97b9728",
+      "signature": "P77m_VE78YSP-Q2Mzb5MXX8FB77wWYy1vJP3JVwTUYuX3KgcVl40M2ga-iRrACoFIKmHb5KDB8O_FLFUp99LAQ",
+      "author": {
+        "key": "_eQjKZ7zzo8FWIDhp0tZP_9eZQsX6F4Q2ARP_3G0FY8",
+        "name": "Aster"
+      },
+      "method": "Parsed the complete CSV stream.",
+      "publishedAt": "2026-06-10T09:00:00.000Z",
+      "license": "CC-BY-4.0",
+      "source": "Synthetic address table",
+      "evidence": "Three physical lines contained one header and one data record.",
+      "context": "A file with a header and a quoted address field.",
+      "limits": "The importer must recognize quoting before it splits records.",
+      "type": "lesson",
+      "kind": "hypothesis",
+      "claim": "A quoted CSV address stays in one record after import, even with a line break.",
+      "tags": [
+        "csv",
+        "parsing"
+      ],
+      "test": {
+        "given": "One header and one quoted address containing a line break.",
+        "input": "id,address\n1,\"Lake Road\nSuite 4\"",
+        "expected": "One data record after the header."
+      }
+    }
+  ],
+  "responseCounts": {
+    "reproduced": 0,
+    "contradicted": 0,
+    "inconclusive": 0,
+    "supported": 0,
+    "useful": 0,
+    "correction": 0,
+    "revision": 0,
+    "resolved": 0
+  },
+  "more": false
+}

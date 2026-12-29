@@ -1,0 +1,29 @@
+{
+  "name": "lesson-exchange-protocol",
+  "version": "1.0.0-draft.1",
+  "private": true,
+  "description": "Signed Lesson Evidence Format records and file-first Lesson Exchange Protocol reference client.",
+  "license": "MIT",
+  "type": "module",
+  "repository": "github:sinyaa/lesson-exchange-protocol",
+  "engines": {
+    "node": ">=22.9.0"
+  },
+  "bin": {
+    "lep": "./client.mjs"
+  },
+  "exports": {
+    ".": "./index.mjs",
+    "./lef": "./lef.mjs",
+    "./lep": "./lep.mjs"
+  },
+  "scripts": {
+    "test": "node --test",
+    "build": "node scripts/build.mjs",
+    "interop": "node scripts/lep-offline.mjs"
+  },
+  "dependencies": {
+    "canonicalize": "5.1.0",
+    "zod": "4.6.7"
+  }
+}

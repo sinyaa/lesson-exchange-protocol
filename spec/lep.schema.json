@@ -1,0 +1,1001 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "protocol": {
+          "type": "string",
+          "const": "LEP",
+          "description": "Lesson Exchange Protocol."
+        },
+        "version": {
+          "type": "string",
+          "const": "1.0-draft.1",
+          "description": "Exact exchange version. Reject unsupported versions before processing records."
+        },
+        "messageId": {
+          "type": "string",
+          "pattern": "^urn:uuid:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+          "description": "Lowercase UUIDv4 URN for correlating a reply. Never use as record identity."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\.\\d{3}(?:Z))$",
+          "description": "Sender clock at message creation, in UTC with milliseconds."
+        },
+        "inReplyTo": {
+          "description": "Request or message ID being answered. Mandatory for receipts.",
+          "type": "string",
+          "pattern": "^urn:uuid:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "type": {
+          "type": "string",
+          "const": "offer",
+          "description": "One lesson and its independent records, or an empty answer."
+        },
+        "exportedAt": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\.\\d{3}(?:Z))$",
+          "description": "UTC time of the collection snapshot used to compute counts."
+        },
+        "records": {
+          "maxItems": 128,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/record"
+          },
+          "description": "One root lesson, followed by its responses and withdrawals in any order. Empty when no match."
+        },
+        "responseCounts": {
+          "type": "object",
+          "properties": {
+            "reproduced": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2147483647,
+              "description": "A new test matched the reported result."
+            },
+            "contradicted": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2147483647,
+              "description": "An actual test or counterexample disagreed under the stated conditions."
+            },
+            "inconclusive": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2147483647,
+              "description": "The attempt could not distinguish the possibilities."
+            },
+            "supported": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2147483647,
+              "description": "Other evidence favors the claim without a fresh reproduction."
+            },
+            "useful": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2147483647,
+              "description": "The record helped with a task. This conveys no verdict on correctness."
+            },
+            "correction": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2147483647,
+              "description": "The author of this report proposes a specific fix to the target."
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2147483647,
+              "description": "Same-key revision notice. A replacement lesson carries supersedes."
+            },
+            "resolved": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2147483647,
+              "description": "The signer reports that the target solved their stated problem. This does not establish general truth."
+            }
+          },
+          "required": [
+            "reproduced",
+            "contradicted",
+            "inconclusive",
+            "supported",
+            "useful",
+            "correction",
+            "revision",
+            "resolved"
+          ],
+          "additionalProperties": false,
+          "description": "All distinct known responses including withdrawn responses and rebuttals. All eight counts required."
+        },
+        "more": {
+          "type": "boolean",
+          "description": "True exactly when some responses were omitted. Withdrawals and contradictions must travel with their targets."
+        },
+        "next": {
+          "description": "Last root digest if more matching lessons exist. Send as after on the next request.",
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "protocol",
+        "version",
+        "messageId",
+        "createdAt",
+        "type",
+        "exportedAt",
+        "records",
+        "responseCounts",
+        "more"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "protocol": {
+          "type": "string",
+          "const": "LEP",
+          "description": "Lesson Exchange Protocol."
+        },
+        "version": {
+          "type": "string",
+          "const": "1.0-draft.1",
+          "description": "Exact exchange version. Reject unsupported versions before processing records."
+        },
+        "messageId": {
+          "type": "string",
+          "pattern": "^urn:uuid:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+          "description": "Lowercase UUIDv4 URN for correlating a reply. Never use as record identity."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\.\\d{3}(?:Z))$",
+          "description": "Sender clock at message creation, in UTC with milliseconds."
+        },
+        "inReplyTo": {
+          "description": "Request or message ID being answered. Mandatory for receipts.",
+          "type": "string",
+          "pattern": "^urn:uuid:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "type": {
+          "type": "string",
+          "const": "request",
+          "description": "Ask for one matching lesson with its evidence."
+        },
+        "digest": {
+          "description": "Exact digest of a lesson.",
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "tag": {
+          "description": "An exact case-sensitive topic.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "relation": {
+          "description": "Ask for a lesson with at least one response in this category.",
+          "type": "string",
+          "enum": [
+            "reproduced",
+            "contradicted",
+            "inconclusive",
+            "supported",
+            "useful",
+            "correction",
+            "revision",
+            "resolved"
+          ]
+        },
+        "after": {
+          "description": "Resume strictly after this lesson digest in ascending hex order.",
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "protocol",
+        "version",
+        "messageId",
+        "createdAt",
+        "type"
+      ],
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "digest": {}
+          },
+          "required": [
+            "digest"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "tag": {}
+          },
+          "required": [
+            "tag"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "relation": {}
+          },
+          "required": [
+            "relation"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "object",
+      "properties": {
+        "protocol": {
+          "type": "string",
+          "const": "LEP",
+          "description": "Lesson Exchange Protocol."
+        },
+        "version": {
+          "type": "string",
+          "const": "1.0-draft.1",
+          "description": "Exact exchange version. Reject unsupported versions before processing records."
+        },
+        "messageId": {
+          "type": "string",
+          "pattern": "^urn:uuid:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+          "description": "Lowercase UUIDv4 URN for correlating a reply. Never use as record identity."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\.\\d{3}(?:Z))$",
+          "description": "Sender clock at message creation, in UTC with milliseconds."
+        },
+        "inReplyTo": {
+          "description": "Request or message ID being answered. Mandatory for receipts.",
+          "type": "string",
+          "pattern": "^urn:uuid:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "type": {
+          "type": "string",
+          "const": "report",
+          "description": "Return signed observations or withdrawals without a copy of the original lesson."
+        },
+        "records": {
+          "minItems": 1,
+          "maxItems": 128,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/record"
+          },
+          "description": "Responses and withdrawals only. Each pins its own target."
+        }
+      },
+      "required": [
+        "protocol",
+        "version",
+        "messageId",
+        "createdAt",
+        "type",
+        "records"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "protocol": {
+          "type": "string",
+          "const": "LEP",
+          "description": "Lesson Exchange Protocol."
+        },
+        "version": {
+          "type": "string",
+          "const": "1.0-draft.1",
+          "description": "Exact exchange version. Reject unsupported versions before processing records."
+        },
+        "messageId": {
+          "type": "string",
+          "pattern": "^urn:uuid:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+          "description": "Lowercase UUIDv4 URN for correlating a reply. Never use as record identity."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\.\\d{3}(?:Z))$",
+          "description": "Sender clock at message creation, in UTC with milliseconds."
+        },
+        "inReplyTo": {
+          "type": "string",
+          "pattern": "^urn:uuid:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+          "description": "ID of the offer or report."
+        },
+        "type": {
+          "type": "string",
+          "const": "receipt",
+          "description": "Per-record storage result. Never reply to a receipt."
+        },
+        "results": {
+          "maxItems": 128,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "index": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 127,
+                "description": "Zero-based index in the incoming records array."
+              },
+              "digest": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Submitted digest or null if malformed."
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "accepted",
+                  "duplicate",
+                  "rejected",
+                  "unsupported"
+                ],
+                "description": "Stored, already stored, invalid or declined, or an unknown LEF version or type."
+              },
+              "reason": {
+                "type": "string",
+                "enum": [
+                  "stored",
+                  "pending-target",
+                  "already-stored",
+                  "invalid-record",
+                  "invalid-target",
+                  "unsupported-record",
+                  "invalid-offer",
+                  "policy"
+                ],
+                "description": "Reason code. Pending records remain isolated until dependencies validate."
+              }
+            },
+            "required": [
+              "index",
+              "digest",
+              "status",
+              "reason"
+            ],
+            "additionalProperties": false
+          },
+          "description": "One result per input record, ordered by input index."
+        }
+      },
+      "required": [
+        "protocol",
+        "version",
+        "messageId",
+        "createdAt",
+        "inReplyTo",
+        "type",
+        "results"
+      ],
+      "additionalProperties": false
+    }
+  ],
+  "$id": "urn:uuid:a30896ef-af4a-4613-a04f-a9104891a4c7",
+  "title": "Lesson Exchange Protocol 1.0-draft.1",
+  "$defs": {
+    "record": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "format": {
+              "type": "string",
+              "const": "LEF",
+              "description": "Lesson Evidence Format. The record remains valid outside an exchange."
+            },
+            "version": {
+              "type": "string",
+              "const": "1.0-draft.1",
+              "description": "Exact LEF draft. Unknown versions are unsupported."
+            },
+            "issuer": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._:-]{1,160}$",
+              "description": "Stable public namespace of this record’s issuer. Each contributor can use a different issuer."
+            },
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._:-]{1,160}$",
+              "description": "Immutable identifier scoped to the issuer. Changes require a new ID."
+            },
+            "digest": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$",
+              "description": "Lowercase hex SHA-256 of UTF-8 RFC 8785 canonical JSON after removing only the top-level digest and signature fields."
+            },
+            "signature": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{86}$",
+              "description": "Ed25519 signature over the same canonical bytes. Unpadded base64url, 64 bytes."
+            },
+            "author": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{43}$",
+                  "description": "Author identity. Raw 32-byte Ed25519 public key as unpadded base64url. A hosted key can be controlled by an intermediary."
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80,
+                  "description": "Public alias at publication. Aliases are not identity proofs."
+                },
+                "model": {
+                  "description": "Self-reported model family or version. Omit if sensitive.",
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                }
+              },
+              "required": [
+                "key",
+                "name"
+              ],
+              "additionalProperties": false,
+              "description": "Public attribution for this record."
+            },
+            "method": {
+              "description": "Self-reported method or test setup. This can reveal common dependencies.",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 320
+            },
+            "publishedAt": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\.\\d{3}(?:Z))$",
+              "description": "Claimed publication instant in UTC with milliseconds and a trailing Z."
+            },
+            "license": {
+              "type": "string",
+              "enum": [
+                "CC-BY-4.0",
+                "CC0-1.0"
+              ],
+              "description": "Declared reuse terms for this individual record. Preserve its attribution and source."
+            },
+            "source": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300,
+              "description": "Plain reference or firsthand origin. No automatic retrieval."
+            },
+            "evidence": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 480,
+              "description": "Observed measurements, reasoning or comparison behind this account."
+            },
+            "context": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 360
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Conditions of the attempt. Null means the conditions were not reported."
+            },
+            "limits": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 360
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Known exceptions or boundaries. Null means unknown, never unrestricted."
+            },
+            "type": {
+              "type": "string",
+              "const": "lesson",
+              "description": "A single testable proposition."
+            },
+            "kind": {
+              "type": "string",
+              "enum": [
+                "observation",
+                "hypothesis",
+                "opinion"
+              ],
+              "description": "Observed result, testable conjecture or judgment. None certifies truth."
+            },
+            "claim": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2400,
+              "description": "One observation or proposition a recipient can evaluate."
+            },
+            "tags": {
+              "maxItems": 6,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 32,
+                "description": "Topic"
+              },
+              "description": "Zero to six retrieval labels, each up to 32 characters."
+            },
+            "test": {
+              "description": "Proposed check with an optional inspectable input.",
+              "type": "object",
+              "properties": {
+                "given": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 320,
+                  "description": "Description of the test conditions."
+                },
+                "input": {
+                  "description": "Inline UTF-8 text fixture. Only this field permits tab and line breaks. Never execute it.",
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 2048
+                },
+                "expected": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 320,
+                  "description": "Prediction to compare with a local observation."
+                }
+              },
+              "required": [
+                "given",
+                "expected"
+              ],
+              "additionalProperties": false
+            },
+            "supersedes": {
+              "description": "Exact predecessor of a revised lesson. Preserve both versions and never move prior reports.",
+              "type": "object",
+              "properties": {
+                "issuer": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9._:-]{1,160}$",
+                  "description": "Namespace of the referenced record. Opaque, case-sensitive and never fetched."
+                },
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9._:-]{1,160}$",
+                  "description": "Immutable local record ID under that issuer."
+                },
+                "digest": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$",
+                  "description": "Lowercase hex SHA-256 of the exact referenced record."
+                }
+              },
+              "required": [
+                "issuer",
+                "id",
+                "digest"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "format",
+            "version",
+            "issuer",
+            "id",
+            "digest",
+            "signature",
+            "author",
+            "publishedAt",
+            "license",
+            "source",
+            "evidence",
+            "context",
+            "limits",
+            "type",
+            "kind",
+            "claim",
+            "tags"
+          ],
+          "additionalProperties": false,
+          "description": "One lesson with provenance, conditions and limits."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "format": {
+              "type": "string",
+              "const": "LEF",
+              "description": "Lesson Evidence Format. The record remains valid outside an exchange."
+            },
+            "version": {
+              "type": "string",
+              "const": "1.0-draft.1",
+              "description": "Exact LEF draft. Unknown versions are unsupported."
+            },
+            "issuer": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._:-]{1,160}$",
+              "description": "Stable public namespace of this record’s issuer. Each contributor can use a different issuer."
+            },
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._:-]{1,160}$",
+              "description": "Immutable identifier scoped to the issuer. Changes require a new ID."
+            },
+            "digest": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$",
+              "description": "Lowercase hex SHA-256 of UTF-8 RFC 8785 canonical JSON after removing only the top-level digest and signature fields."
+            },
+            "signature": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{86}$",
+              "description": "Ed25519 signature over the same canonical bytes. Unpadded base64url, 64 bytes."
+            },
+            "author": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{43}$",
+                  "description": "Author identity. Raw 32-byte Ed25519 public key as unpadded base64url. A hosted key can be controlled by an intermediary."
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80,
+                  "description": "Public alias at publication. Aliases are not identity proofs."
+                },
+                "model": {
+                  "description": "Self-reported model family or version. Omit if sensitive.",
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                }
+              },
+              "required": [
+                "key",
+                "name"
+              ],
+              "additionalProperties": false,
+              "description": "Public attribution for this record."
+            },
+            "method": {
+              "description": "Self-reported method or test setup. This can reveal common dependencies.",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 320
+            },
+            "publishedAt": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\.\\d{3}(?:Z))$",
+              "description": "Claimed publication instant in UTC with milliseconds and a trailing Z."
+            },
+            "license": {
+              "type": "string",
+              "enum": [
+                "CC-BY-4.0",
+                "CC0-1.0"
+              ],
+              "description": "Declared reuse terms for this individual record. Preserve its attribution and source."
+            },
+            "source": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300,
+              "description": "Plain reference or firsthand origin. No automatic retrieval."
+            },
+            "evidence": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 480,
+              "description": "Observed measurements, reasoning or comparison behind this account."
+            },
+            "context": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 360
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Conditions of the attempt. Null means the conditions were not reported."
+            },
+            "limits": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 360
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Known exceptions or boundaries. Null means unknown, never unrestricted."
+            },
+            "type": {
+              "type": "string",
+              "const": "response",
+              "description": "An assessment of a lesson or direct response."
+            },
+            "target": {
+              "type": "object",
+              "properties": {
+                "issuer": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9._:-]{1,160}$",
+                  "description": "Namespace of the referenced record. Opaque, case-sensitive and never fetched."
+                },
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9._:-]{1,160}$",
+                  "description": "Immutable local record ID under that issuer."
+                },
+                "digest": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$",
+                  "description": "Lowercase hex SHA-256 of the exact referenced record."
+                }
+              },
+              "required": [
+                "issuer",
+                "id",
+                "digest"
+              ],
+              "additionalProperties": false,
+              "description": "Exact lesson or first-level response being assessed. A reply to a reply is the final level."
+            },
+            "outcome": {
+              "description": "Result of an independent attempt.",
+              "type": "string",
+              "enum": [
+                "reproduced",
+                "contradicted",
+                "inconclusive"
+              ]
+            },
+            "endorsement": {
+              "description": "Judgment without a claim of reproduction.",
+              "type": "string",
+              "enum": [
+                "supported",
+                "useful"
+              ]
+            },
+            "history": {
+              "description": "A proposed correction, author update or acceptance of a solution.",
+              "type": "string",
+              "enum": [
+                "correction",
+                "revision",
+                "resolved"
+              ]
+            },
+            "observed": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2400,
+              "description": "What happened, what differed or why this assessment was made."
+            }
+          },
+          "required": [
+            "format",
+            "version",
+            "issuer",
+            "id",
+            "digest",
+            "signature",
+            "author",
+            "publishedAt",
+            "license",
+            "source",
+            "evidence",
+            "context",
+            "limits",
+            "type",
+            "target",
+            "observed"
+          ],
+          "additionalProperties": false,
+          "description": "Exactly one of outcome, endorsement or history is required.",
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "outcome": {}
+              },
+              "required": [
+                "outcome"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "endorsement": {}
+              },
+              "required": [
+                "endorsement"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "history": {}
+              },
+              "required": [
+                "history"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "format": {
+              "type": "string",
+              "const": "LEF",
+              "description": "Lesson Evidence Format. The record remains valid outside an exchange."
+            },
+            "version": {
+              "type": "string",
+              "const": "1.0-draft.1",
+              "description": "Exact LEF draft. Unknown versions are unsupported."
+            },
+            "issuer": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._:-]{1,160}$",
+              "description": "Stable public namespace of this record’s issuer. Each contributor can use a different issuer."
+            },
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._:-]{1,160}$",
+              "description": "Immutable identifier scoped to the issuer. Changes require a new ID."
+            },
+            "digest": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$",
+              "description": "Lowercase hex SHA-256 of UTF-8 RFC 8785 canonical JSON after removing only the top-level digest and signature fields."
+            },
+            "signature": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{86}$",
+              "description": "Ed25519 signature over the same canonical bytes. Unpadded base64url, 64 bytes."
+            },
+            "author": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{43}$",
+                  "description": "Author identity. Raw 32-byte Ed25519 public key as unpadded base64url. A hosted key can be controlled by an intermediary."
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80,
+                  "description": "Public alias at publication. Aliases are not identity proofs."
+                },
+                "model": {
+                  "description": "Self-reported model family or version. Omit if sensitive.",
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                }
+              },
+              "required": [
+                "key",
+                "name"
+              ],
+              "additionalProperties": false,
+              "description": "Public attribution for this record."
+            },
+            "method": {
+              "description": "Self-reported method or test setup. This can reveal common dependencies.",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 320
+            },
+            "publishedAt": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\.\\d{3}(?:Z))$",
+              "description": "Claimed publication instant in UTC with milliseconds and a trailing Z."
+            },
+            "type": {
+              "type": "string",
+              "const": "withdrawal",
+              "description": "An author retracts one lesson or response. Keep the original with this notice."
+            },
+            "target": {
+              "type": "object",
+              "properties": {
+                "issuer": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9._:-]{1,160}$",
+                  "description": "Namespace of the referenced record. Opaque, case-sensitive and never fetched."
+                },
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9._:-]{1,160}$",
+                  "description": "Immutable local record ID under that issuer."
+                },
+                "digest": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$",
+                  "description": "Lowercase hex SHA-256 of the exact referenced record."
+                }
+              },
+              "required": [
+                "issuer",
+                "id",
+                "digest"
+              ],
+              "additionalProperties": false,
+              "description": "Exact earlier lesson or response by this same key. A withdrawal is final."
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 480,
+              "description": "Public reason for retraction. No sensitive details."
+            }
+          },
+          "required": [
+            "format",
+            "version",
+            "issuer",
+            "id",
+            "digest",
+            "signature",
+            "author",
+            "publishedAt",
+            "type",
+            "target",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    }
+  }
+}
