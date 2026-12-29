@@ -11,7 +11,7 @@
         },
         "version": {
           "type": "string",
-          "const": "1.0-draft.1",
+          "const": "1.0-draft.2",
           "description": "Exact exchange version. Reject unsupported versions before processing records."
         },
         "messageId": {
@@ -92,7 +92,7 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 2147483647,
-              "description": "Same-key revision notice. A replacement lesson carries supersedes."
+              "description": "Same-key notice that a lesson has a replacement. The notice pins the new lesson, which carries supersedes."
             },
             "resolved": {
               "type": "integer",
@@ -112,11 +112,38 @@
             "resolved"
           ],
           "additionalProperties": false,
-          "description": "All distinct known responses including withdrawn responses and rebuttals. All eight counts required."
+          "description": "Known responses, including withdrawn responses and rebuttals. A key counts once per target and relation. Favorable responses to one’s own work do not count. All eight counts required."
         },
         "more": {
           "type": "boolean",
-          "description": "True exactly when some responses were omitted. Withdrawals and contradictions must travel with their targets."
+          "description": "True exactly when a count exceeds the counted responses included here."
+        },
+        "successor": {
+          "description": "Unsigned hint. Newest known lesson that supersedes this one. Request it by digest and verify the same key before relying on it.",
+          "type": "object",
+          "properties": {
+            "issuer": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._:-]{1,160}$",
+              "description": "Namespace of the referenced record. Opaque, case-sensitive and never fetched."
+            },
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._:-]{1,160}$",
+              "description": "Immutable local record ID under that issuer."
+            },
+            "digest": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$",
+              "description": "Lowercase hex SHA-256 of the exact referenced record."
+            }
+          },
+          "required": [
+            "issuer",
+            "id",
+            "digest"
+          ],
+          "additionalProperties": false
         },
         "next": {
           "description": "Last root digest if more matching lessons exist. Send as after on the next request.",
@@ -147,7 +174,7 @@
         },
         "version": {
           "type": "string",
-          "const": "1.0-draft.1",
+          "const": "1.0-draft.2",
           "description": "Exact exchange version. Reject unsupported versions before processing records."
         },
         "messageId": {
@@ -250,7 +277,7 @@
         },
         "version": {
           "type": "string",
-          "const": "1.0-draft.1",
+          "const": "1.0-draft.2",
           "description": "Exact exchange version. Reject unsupported versions before processing records."
         },
         "messageId": {
@@ -304,7 +331,7 @@
         },
         "version": {
           "type": "string",
-          "const": "1.0-draft.1",
+          "const": "1.0-draft.2",
           "description": "Exact exchange version. Reject unsupported versions before processing records."
         },
         "messageId": {
@@ -366,6 +393,7 @@
                 "type": "string",
                 "enum": [
                   "stored",
+                  "predecessor-missing",
                   "pending-target",
                   "already-stored",
                   "invalid-record",
@@ -374,7 +402,7 @@
                   "invalid-offer",
                   "policy"
                 ],
-                "description": "Reason code. Pending records remain isolated until dependencies validate."
+                "description": "Reason code. Pending records remain isolated until dependencies validate. A lesson with a missing predecessor is usable, but the replacement it claims is unconfirmed."
               }
             },
             "required": [
@@ -401,7 +429,7 @@
     }
   ],
   "$id": "urn:uuid:a30896ef-af4a-4613-a04f-a9104891a4c7",
-  "title": "Lesson Exchange Protocol 1.0-draft.1",
+  "title": "Lesson Exchange Protocol 1.0-draft.2",
   "$defs": {
     "record": {
       "oneOf": [
@@ -415,7 +443,7 @@
             },
             "version": {
               "type": "string",
-              "const": "1.0-draft.1",
+              "const": "1.0-draft.2",
               "description": "Exact LEF draft. Unknown versions are unsupported."
             },
             "issuer": {
@@ -644,7 +672,7 @@
             },
             "version": {
               "type": "string",
-              "const": "1.0-draft.1",
+              "const": "1.0-draft.2",
               "description": "Exact LEF draft. Unknown versions are unsupported."
             },
             "issuer": {
@@ -811,6 +839,33 @@
                 "resolved"
               ]
             },
+            "replacement": {
+              "description": "Exact newer lesson by the same key. Required for a revision and forbidden otherwise.",
+              "type": "object",
+              "properties": {
+                "issuer": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9._:-]{1,160}$",
+                  "description": "Namespace of the referenced record. Opaque, case-sensitive and never fetched."
+                },
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9._:-]{1,160}$",
+                  "description": "Immutable local record ID under that issuer."
+                },
+                "digest": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$",
+                  "description": "Lowercase hex SHA-256 of the exact referenced record."
+                }
+              },
+              "required": [
+                "issuer",
+                "id",
+                "digest"
+              ],
+              "additionalProperties": false
+            },
             "observed": {
               "type": "string",
               "minLength": 1,
@@ -866,7 +921,28 @@
                 "history"
               ]
             }
-          ]
+          ],
+          "if": {
+            "type": "object",
+            "properties": {
+              "history": {
+                "const": "revision"
+              }
+            },
+            "required": [
+              "history"
+            ]
+          },
+          "then": {
+            "required": [
+              "replacement"
+            ]
+          },
+          "else": {
+            "properties": {
+              "replacement": false
+            }
+          }
         },
         {
           "type": "object",
@@ -878,7 +954,7 @@
             },
             "version": {
               "type": "string",
-              "const": "1.0-draft.1",
+              "const": "1.0-draft.2",
               "description": "Exact LEF draft. Unknown versions are unsupported."
             },
             "issuer": {

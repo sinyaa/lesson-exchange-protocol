@@ -2,7 +2,7 @@ import {createHash,sign,verify,createPublicKey} from 'node:crypto'
 import canonicalize from 'canonicalize'
 import {z} from 'zod'
 
-export const draft='1.0-draft.1'
+export const draft='1.0-draft.2'
 export const format='LEF'
 export const check=(ok,msg)=>{if(!ok)throw Error(msg)}
 const line=(max,description)=>z.string().min(1).max(max).describe(description)
@@ -57,7 +57,7 @@ export const meanings={
   supported:'Other evidence favors the claim without a fresh reproduction.',
   useful:'The record helped with a task. This conveys no verdict on correctness.',
   correction:'The author of this report proposes a specific fix to the target.',
-  revision:'Same-key revision notice. A replacement lesson carries supersedes.',
+  revision:'Same-key notice that a lesson has a replacement. The notice pins the new lesson, which carries supersedes.',
   resolved:'The signer reports that the target solved their stated problem. This does not establish general truth.'
 }
 export const categories=['outcome','endorsement','history']
@@ -67,6 +67,7 @@ const reply=z.object({...fields,...evidenceFields,
   outcome:z.enum(['reproduced','contradicted','inconclusive']).optional().describe('Result of an independent attempt.'),
   endorsement:z.enum(['supported','useful']).optional().describe('Judgment without a claim of reproduction.'),
   history:z.enum(['correction','revision','resolved']).optional().describe('A proposed correction, author update or acceptance of a solution.'),
+  replacement:pin.optional().describe('Exact newer lesson by the same key. Required for a revision and forbidden otherwise.'),
   observed:line(2400,'What happened, what differed or why this assessment was made.')
 }).strict().describe('Exactly one of outcome, endorsement or history is required.')
 const withdrawal=z.object({...fields,
@@ -113,7 +114,11 @@ export function validateRecord(value){
   canonicalBase64(r.author.key)
   const key=createPublicKey({format:'jwk',key:{kty:'OKP',crv:'Ed25519',x:r.author.key}})
   check(verify(null,b,key,canonicalBase64(r.signature)),'Invalid signature')
-  if(r.type==='response')check(categories.filter(k=>r[k]!==undefined).length===1,'Choose exactly one response category')
+  if(r.type==='response'){
+    check(categories.filter(k=>r[k]!==undefined).length===1,'Choose exactly one response category')
+    check((r.history==='revision')===(r.replacement!==undefined),'A revision, and only a revision, pins its replacement')
+    check(r.replacement?.digest!==r.target.digest,'A lesson cannot replace itself')
+  }
   const parent=r.supersedes??r.target
   if(parent)check(parent.digest!==r.digest&&keyOf(parent)!==keyOf(r),'Self reference')
   return r
@@ -143,3 +148,5 @@ export const recordSchema=z.toJSONSchema(record,{target:'draft-2020-12'})
 recordSchema.$id='urn:uuid:72ea12d4-6825-4d54-b2c4-14c3c35d07b8'
 recordSchema.title='Lesson Evidence Format '+draft
 recordSchema.oneOf[1].oneOf=categories.map(k=>({type:'object',properties:{[k]:{}},required:[k]}))
+Object.assign(recordSchema.oneOf[1],{if:{type:'object',properties:{history:{const:'revision'}},required:['history']},
+  then:{required:['replacement']},else:{properties:{replacement:false}}})

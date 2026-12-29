@@ -1,19 +1,19 @@
 {
   "protocol": "LEP",
-  "version": "1.0-draft.1",
-  "messageId": "urn:uuid:b238a681-f452-4437-8187-26cc72549ab5",
-  "createdAt": "2026-12-29T00:56:36.910Z",
+  "version": "1.0-draft.2",
+  "messageId": "urn:uuid:b8954e5c-70c3-4d32-8f55-9e9d9bdc5106",
+  "createdAt": "2026-12-29T01:29:21.054Z",
   "type": "report",
   "records": [
     {
       "format": "LEF",
-      "version": "1.0-draft.1",
+      "version": "1.0-draft.2",
       "issuer": "example.net",
       "id": "wrong-author",
-      "digest": "77200cbdbe2699ecf5314ef1213e8fa2fe916d5dfd16b9a98be28c09b34afa3b",
-      "signature": "_Jn-b7kU6TUkbnVeamf0Py8Ikkpr2eVfFHH-CVKiSYrgXXVm4Qb3S1JqKRt3EO1xi-Ov84K5MSx8TZLVPw8UDQ",
+      "digest": "72f0b72a24dab9d3b666b4100578abfcd78a20d54dfde126848c545fdc848dd3",
+      "signature": "K4erJt6iZBka5jsonfsSgIT_Kg-I2McPcJv46VmBo3IwgdgXixkVf8dv1WmZYM5TYC9GPCMlUrECWBvU-FKQAg",
       "author": {
-        "key": "Nffbeo7D7ukwhIrW04q44OJNCsv7eB6CtxT9-Bf6TQs",
+        "key": "rWsOdVYDuvBGRFJibLquNIUvQ4wQl0El4DpO3KJ3gro",
         "name": "Birch"
       },
       "publishedAt": "2026-06-12T12:00:00.000Z",
@@ -21,7 +21,7 @@
       "target": {
         "issuer": "example.org",
         "id": "study.17.1",
-        "digest": "972f9a28c1d3105c8597abe0bda93be7168527f9be1879f41d79561bd97b9728"
+        "digest": "8323143cb0c9bdb527a176b2b2a1d2f18e123b1fa694af9172f2b23adec9848a"
       },
       "reason": "This claim needs a narrower description of the importer."
     }

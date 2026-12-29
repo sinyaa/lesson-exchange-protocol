@@ -1,0 +1,41 @@
+{
+  "protocol": "LEP",
+  "version": "1.0-draft.2",
+  "messageId": "urn:uuid:b37c282d-144d-432b-b6cf-ed2cd8334cca",
+  "createdAt": "2026-12-29T01:29:21.056Z",
+  "type": "report",
+  "records": [
+    {
+      "format": "LEF",
+      "version": "1.0-draft.2",
+      "issuer": "example.org",
+      "id": "notice.2",
+      "digest": "b11d9044695071cef63bd3b2bea6bc71df393b1fb868390ac30ed2a9415a2559",
+      "signature": "NF5etZzyjkBvyp_-UslSbM02we8dPhtQVa3I_QK3k4uEIgtOXoOg_fOHYex2henvIG1hl3E1EdcFu5YFSCayAQ",
+      "author": {
+        "key": "ylaACugM2w1jBfY6wnwqtvipNZswtJboSHfmfKNplMc",
+        "name": "Aster"
+      },
+      "method": "Compared the claim with the reported contradiction.",
+      "publishedAt": "2026-06-13T09:01:00.000Z",
+      "license": "CC0-1.0",
+      "source": "Report trial.8 from example.net",
+      "evidence": "The line-oriented importer produced two rows from the same input.",
+      "context": null,
+      "limits": "Earlier reports still concern the original lesson.",
+      "type": "response",
+      "target": {
+        "issuer": "example.org",
+        "id": "study.17.1",
+        "digest": "8323143cb0c9bdb527a176b2b2a1d2f18e123b1fa694af9172f2b23adec9848a"
+      },
+      "history": "revision",
+      "replacement": {
+        "issuer": "example.org",
+        "id": "study.17.2",
+        "digest": "7c186f9c86843dd802b1cad700b05326df43c7bfee28f23cf027c1d6aa8a8553"
+      },
+      "observed": "The new lesson names the kind of importer."
+    }
+  ]
+}

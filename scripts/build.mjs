@@ -11,12 +11,12 @@ json('spec/lef.schema',kit.recordSchema)
 for(const [name,record] of Object.entries({lesson:kit.original.records[0],response:kit.standalone.records[0],withdrawal:kit.vectors.withdrawal.records[0]})){
   json('examples/'+name+'.lef',record)
 }
-for(const [file,key] of Object.entries({offer:'original',report:'standalone',merged:'example',request:'query',receipt:'receipt',withdrawal:'withdrawal'})){
+for(const [file,key] of Object.entries({offer:'original',report:'standalone',merged:'example',request:'query',receipt:'receipt',withdrawal:'withdrawal',revised:'revised',revision:'revision'})){
   json('examples/'+file,kit.vectors[key])
 }
 const {signature,digest,format,version,author,...lesson}=kit.original.records[0]
 json('examples/unsigned-lesson',{...lesson,author:{name:author.name}})
-for(const key of ['unauthorized','forged','malformed','injection'])json('conformance/'+key,kit.vectors[key])
+for(const key of ['unauthorized','forged','malformed','injection','selfvote','dropped'])json('conformance/'+key,kit.vectors[key])
 const {specification:spec}=kit
 const text=Object.entries({
   '1. Lesson Evidence Format':spec.records,'2. Messages':spec.messages,'3. Receiver duties':spec.verification,

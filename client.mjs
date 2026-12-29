@@ -6,7 +6,7 @@ import {check,decode,parseRecord,seal} from './lef.mjs'
 import {parseFile,mergeFiles,responseFile,snapshot,answer,receive,verifyReceipt} from './lep.mjs'
 import {makeRequest,readOffer} from './request.mjs'
 
-const help=`LEP 1.0-draft.1  |  node client.mjs COMMAND [--out NEW.json]
+const help=`LEP 1.0-draft.2  |  node client.mjs COMMAND [--out NEW.json]
 
   verify FILE                          Check a signed record or a message
   keygen NEW.pem                       Create a local Ed25519 signing key

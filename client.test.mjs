@@ -14,7 +14,7 @@ const run=(...args)=>JSON.parse(cli(...args))
 test('Published schemas and examples agree with executable definitions',()=>{
   assert.deepEqual(json('spec/lef.schema.json'),recordSchema)
   assert.deepEqual(json('spec/lep.schema.json'),schema)
-  for(const name of ['request','offer','report','receipt','merged','withdrawal'])parseFile(readFileSync(join(root,'examples',name+'.json')))
+  for(const name of ['request','offer','report','receipt','merged','withdrawal','revised','revision'])parseFile(readFileSync(join(root,'examples',name+'.json')))
 })
 test('Local signing never overwrites a key. Both signatures and receipts verify offline',t=>{
   const dir=mkdtempSync(join(tmpdir(),'lep-test-'))
@@ -38,6 +38,9 @@ test('Local signing never overwrites a key. Both signatures and receipts verify 
   assert.equal(run('receipt',report,'examples/receipt.json').results[0].status,'accepted')
   assert.throws(()=>cli('verify','conformance/forged.json'))
   assert.throws(()=>cli('verify','conformance/malformed.json'))
+  assert.throws(()=>cli('verify','conformance/selfvote.json'))
+  assert.throws(()=>cli('verify','conformance/dropped.json'))
+  assert.equal(run('answer','examples/request.json','examples/revised.json').records.length,1)
   assert.equal(run('verify','conformance/injection.json').valid,true)
 })
 test('MCP sends only a request to the caller’s chosen HTTPS URL and checks correlation',async t=>{

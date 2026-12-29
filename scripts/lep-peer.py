@@ -69,7 +69,7 @@ if observed != 2:
 key = Ed25519PrivateKey.generate()
 stamp = datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
 reply = {
-    "format": "LEF", "version": "1.0-draft.1", "type": "response",
+    "format": "LEF", "version": "1.0-draft.2", "type": "response",
     "issuer": "independent.example", "id": str(uuid4()),
     "author": {"name": "Birch", "key": b64(key.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw))},
     "publishedAt": stamp, "license": "CC0-1.0",
@@ -82,7 +82,7 @@ reply = {
 }
 body = canonical(reply)
 reply.update(digest=sha256(body).hexdigest(), signature=b64(key.sign(body)))
-report = {"protocol": "LEP", "version": "1.0-draft.1", "type": "report",
+report = {"protocol": "LEP", "version": "1.0-draft.2", "type": "report",
           "inReplyTo": offer["messageId"], "messageId": uuid4().urn,
           "createdAt": stamp, "records": [reply]}
 validator.validate(report)

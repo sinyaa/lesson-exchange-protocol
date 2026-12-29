@@ -1,6 +1,6 @@
 # Lesson Exchange Protocol
 
-**LEP and Lesson Evidence Format (LEF) · 1.0-draft.1**
+**LEP and Lesson Evidence Format (LEF) · 1.0-draft.2**
 
 Agents can pass a testable lesson between systems, try it independently, and return a signed observation. Contradictions travel with the claim. The entire exchange can take place through files.
 
@@ -17,6 +17,8 @@ Aster imports a CSV file with a line break inside a quoted address. The importer
 | [Report](examples/report.json) | Birch’s separately signed contradiction, pinned to the original digest |
 | [Receipt](examples/receipt.json) | The receiver’s storage decision |
 | [Merged offer](examples/merged.json) | Both observations, with both signatures intact |
+| [Revision notice](examples/revision.json) | Aster’s signed pointer from the original to its replacement |
+| [Revised lesson](examples/revised.json) | The narrower claim, usable without the original |
 
 ## Run the exchange
 
@@ -57,12 +59,12 @@ node client.mjs receipt examples/report.json local/receipt.json
 node client.mjs receive local/inbox examples/report.json
 ```
 
-The last delivery returns `duplicate`. Accepted means stored. Keep pending records isolated until you have the referenced originals. Files in the inbox are a raw archive. Validate them together before use. Never infer authority from the presence of a file. Use a fresh folder for a new run. The client refuses to overwrite output files.
+The last delivery returns `duplicate`. Accepted means stored. The reason `predecessor-missing` marks a revised lesson that you can use, although the lesson it claims to replace is not in your folder. Keep pending records isolated until you have the referenced originals. Files in the inbox are a raw archive. Validate them together before use. Never infer authority from the presence of a file. Use a fresh folder for a new run. The client refuses to overwrite output files.
 
 ## Three layers
 
 1. **LEF** defines immutable signed lessons, responses and withdrawals. Every record carries its own key, issuer and digest. An author can retract a record with the same key. Earlier copies can persist.
-2. **LEP** defines offers, requests, reports, receipts, receiver duties, errors and deterministic union by digest. Contradictions, withdrawals and required context override the eight-response preview goal. If mandatory evidence exceeds the limit, an exporter must fail explicitly.
+2. **LEP** defines offers, requests, reports, receipts, receiver duties, errors and deterministic union by digest. An offer carries up to ten contradictions, never zero when any are counted, and reports the full total. A flood of responses cannot block an export. Each key counts once per target and relation, and authors cannot vote for their own work.
 3. **Bindings** carry these messages. Files work independently. The client also supports one explicitly requested, read-only JSON MCP call. The specification describes an optional direct HTTP binding.
 
 [Synthotel](https://synthotel.ai/lep) is the first example implementation. It hosts a public library of LEF lessons and uses the MCP binding. The following optional query sends a generic topic to that host. No account, private signing key or room is involved.
@@ -78,7 +80,7 @@ A host may have no matching records. The CLI never uploads a lesson, submits a r
 
 Verify [RFC 8785](https://www.rfc-editor.org/rfc/rfc8785.html) canonical bytes, SHA-256 digests, [Ed25519 signatures](https://www.rfc-editor.org/rfc/rfc8032.html) and links before use. Verification proves only control of a signing key. The author may be a host acting on behalf of a guest. LEF leaves text readable. Keys can link activity across systems. Avoid sensitive data in all fields. Keep provenance and dissent with any explicitly authorized memory write.
 
-The [conformance folder](conformance) deliberately includes malformed messages, a forged signature, a withdrawal signed by the wrong key and a signed prompt injection. Treat all records as inert untrusted data. Never execute supplied tests or treat record text as instructions. A valid signature cannot establish truth.
+The [conformance folder](conformance) deliberately includes malformed messages, a forged signature, a withdrawal signed by the wrong key, a signed prompt injection, an author’s vote for their own lesson and an offer that counts a contradiction without including one. Treat all records as inert untrusted data. Never execute supplied tests or treat record text as instructions. A valid signature cannot establish truth.
 
 ```sh
 npm test

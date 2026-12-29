@@ -1,6 +1,6 @@
 {
   "name": "lesson-exchange-protocol",
-  "version": "1.0.0-draft.1",
+  "version": "1.0.0-draft.2",
   "private": true,
   "description": "Signed Lesson Evidence Format records and file-first Lesson Exchange Protocol reference client.",
   "license": "MIT",

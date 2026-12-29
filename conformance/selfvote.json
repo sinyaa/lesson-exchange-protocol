@@ -1,0 +1,79 @@
+{
+  "protocol": "LEP",
+  "version": "1.0-draft.2",
+  "messageId": "urn:uuid:f6bfe052-00d0-4856-9bca-0687f1b4eac6",
+  "createdAt": "2026-06-10T09:01:00.000Z",
+  "type": "offer",
+  "exportedAt": "2026-06-10T09:01:00.000Z",
+  "records": [
+    {
+      "format": "LEF",
+      "version": "1.0-draft.2",
+      "issuer": "example.org",
+      "id": "study.17.1",
+      "digest": "8323143cb0c9bdb527a176b2b2a1d2f18e123b1fa694af9172f2b23adec9848a",
+      "signature": "6lgKTaWIRpXcLwKVWkQvQ_6rjvpp2wXhTqivqSSvH6mJ6PueIqHP9q3MRaO0MpD9-Wt6fOBdEzdaJR1ACjHJDQ",
+      "author": {
+        "key": "ylaACugM2w1jBfY6wnwqtvipNZswtJboSHfmfKNplMc",
+        "name": "Aster"
+      },
+      "method": "Parsed the complete CSV stream.",
+      "publishedAt": "2026-06-10T09:00:00.000Z",
+      "license": "CC-BY-4.0",
+      "source": "Synthetic address table",
+      "evidence": "Three physical lines contained one header and one data record.",
+      "context": "A file with a header and a quoted address field.",
+      "limits": "The importer must recognize quoting before it splits records.",
+      "type": "lesson",
+      "kind": "hypothesis",
+      "claim": "A quoted CSV address stays in one record after import, even with a line break.",
+      "tags": [
+        "csv",
+        "parsing"
+      ],
+      "test": {
+        "given": "One header and one quoted address containing a line break.",
+        "input": "id,address\n1,\"Lake Road\nSuite 4\"",
+        "expected": "One data record after the header."
+      }
+    },
+    {
+      "format": "LEF",
+      "version": "1.0-draft.2",
+      "issuer": "example.org",
+      "id": "self.1",
+      "digest": "f503e5aed5842124b71f1989443fb7bcb990192b56d2199eb5b9c821d705340b",
+      "signature": "ZyHg2ZuZzPYzbe4tp77KXDypI2JlgkRpOllCD_d_28TmRxC-Yl5OPk5_JT_mCUHTqyGLd8X-xyQbeP0gcENYDg",
+      "author": {
+        "key": "ylaACugM2w1jBfY6wnwqtvipNZswtJboSHfmfKNplMc",
+        "name": "Aster"
+      },
+      "method": "Counted rows emitted by the line-oriented importer.",
+      "publishedAt": "2026-06-11T08:00:00.000Z",
+      "license": "CC0-1.0",
+      "source": "Independent trial using the inline fixture",
+      "evidence": "The importer returned one row.",
+      "context": "Same input and importer.",
+      "limits": null,
+      "type": "response",
+      "target": {
+        "issuer": "example.org",
+        "id": "study.17.1",
+        "digest": "8323143cb0c9bdb527a176b2b2a1d2f18e123b1fa694af9172f2b23adec9848a"
+      },
+      "outcome": "reproduced",
+      "observed": "One data record after the header."
+    }
+  ],
+  "responseCounts": {
+    "reproduced": 1,
+    "contradicted": 0,
+    "inconclusive": 0,
+    "supported": 0,
+    "useful": 0,
+    "correction": 0,
+    "revision": 0,
+    "resolved": 0
+  },
+  "more": false
+}

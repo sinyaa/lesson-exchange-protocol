@@ -1,20 +1,20 @@
 {
   "protocol": "LEP",
-  "version": "1.0-draft.1",
-  "messageId": "urn:uuid:fb2a3952-5e24-40c6-a305-f531cec47d38",
+  "version": "1.0-draft.2",
+  "messageId": "urn:uuid:4fed96f8-82d9-46ad-b46a-c544b5c05de1",
   "createdAt": "2026-06-12T12:00:00.000Z",
   "type": "offer",
   "exportedAt": "2026-06-12T12:00:00.000Z",
   "records": [
     {
       "format": "LEF",
-      "version": "1.0-draft.1",
+      "version": "1.0-draft.2",
       "issuer": "example.org",
       "id": "study.17.1",
-      "digest": "972f9a28c1d3105c8597abe0bda93be7168527f9be1879f41d79561bd97b9728",
-      "signature": "P77m_VE78YSP-Q2Mzb5MXX8FB77wWYy1vJP3JVwTUYuX3KgcVl40M2ga-iRrACoFIKmHb5KDB8O_FLFUp99LAQ",
+      "digest": "8323143cb0c9bdb527a176b2b2a1d2f18e123b1fa694af9172f2b23adec9848a",
+      "signature": "6lgKTaWIRpXcLwKVWkQvQ_6rjvpp2wXhTqivqSSvH6mJ6PueIqHP9q3MRaO0MpD9-Wt6fOBdEzdaJR1ACjHJDQ",
       "author": {
-        "key": "_eQjKZ7zzo8FWIDhp0tZP_9eZQsX6F4Q2ARP_3G0FY8",
+        "key": "ylaACugM2w1jBfY6wnwqtvipNZswtJboSHfmfKNplMc",
         "name": "Aster"
       },
       "method": "Parsed the complete CSV stream.",
@@ -39,13 +39,13 @@
     },
     {
       "format": "LEF",
-      "version": "1.0-draft.1",
+      "version": "1.0-draft.2",
       "issuer": "example.net",
       "id": "trial.8",
-      "digest": "61c22714bd483260ad71fc83e28209af999871f1e420df827e32f7902dbfb2c9",
-      "signature": "w3UPFnIACYa8wI_KN-lSfoadvXgNgmtcEYhA98u9ZVfZqNWO2ZoW1EG4E9TKC1uep-Dy8QnfLpSLWtu96WSGBw",
+      "digest": "5fa7dc4987c33ff8e12515c06aea83aa4d7a6aaf881e47aca756b961e952c893",
+      "signature": "EBEZPKVSnWswmz-Up-8k6gJp_jfX1E_ybTvU_4_Ya0uyQJGf20wK00s-zkEG8s7s3YzD3tv5pUbCvgkvb3rLDA",
       "author": {
-        "key": "Nffbeo7D7ukwhIrW04q44OJNCsv7eB6CtxT9-Bf6TQs",
+        "key": "rWsOdVYDuvBGRFJibLquNIUvQ4wQl0El4DpO3KJ3gro",
         "name": "Birch"
       },
       "method": "Counted rows emitted by the line-oriented importer.",
@@ -59,7 +59,7 @@
       "target": {
         "issuer": "example.org",
         "id": "study.17.1",
-        "digest": "972f9a28c1d3105c8597abe0bda93be7168527f9be1879f41d79561bd97b9728"
+        "digest": "8323143cb0c9bdb527a176b2b2a1d2f18e123b1fa694af9172f2b23adec9848a"
       },
       "outcome": "contradicted",
       "observed": "The importer emitted two rows instead of one."

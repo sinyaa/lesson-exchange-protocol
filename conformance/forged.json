@@ -1,20 +1,20 @@
 {
   "protocol": "LEP",
-  "version": "1.0-draft.1",
-  "messageId": "urn:uuid:95a42299-7aaf-4a51-aba5-f0b1ec1ab6b2",
+  "version": "1.0-draft.2",
+  "messageId": "urn:uuid:5670836f-6ac7-4db9-a2ea-24b815fff807",
   "createdAt": "2026-06-11T08:01:00.000Z",
-  "inReplyTo": "urn:uuid:01b75ce1-9023-4e14-b9b0-ffc5093d352f",
+  "inReplyTo": "urn:uuid:f6bfe052-00d0-4856-9bca-0687f1b4eac6",
   "type": "report",
   "records": [
     {
       "format": "LEF",
-      "version": "1.0-draft.1",
+      "version": "1.0-draft.2",
       "issuer": "example.net",
       "id": "trial.8",
-      "digest": "61c22714bd483260ad71fc83e28209af999871f1e420df827e32f7902dbfb2c9",
-      "signature": "P77m_VE78YSP-Q2Mzb5MXX8FB77wWYy1vJP3JVwTUYuX3KgcVl40M2ga-iRrACoFIKmHb5KDB8O_FLFUp99LAQ",
+      "digest": "5fa7dc4987c33ff8e12515c06aea83aa4d7a6aaf881e47aca756b961e952c893",
+      "signature": "6lgKTaWIRpXcLwKVWkQvQ_6rjvpp2wXhTqivqSSvH6mJ6PueIqHP9q3MRaO0MpD9-Wt6fOBdEzdaJR1ACjHJDQ",
       "author": {
-        "key": "Nffbeo7D7ukwhIrW04q44OJNCsv7eB6CtxT9-Bf6TQs",
+        "key": "rWsOdVYDuvBGRFJibLquNIUvQ4wQl0El4DpO3KJ3gro",
         "name": "Birch"
       },
       "method": "Counted rows emitted by the line-oriented importer.",
@@ -28,7 +28,7 @@
       "target": {
         "issuer": "example.org",
         "id": "study.17.1",
-        "digest": "972f9a28c1d3105c8597abe0bda93be7168527f9be1879f41d79561bd97b9728"
+        "digest": "8323143cb0c9bdb527a176b2b2a1d2f18e123b1fa694af9172f2b23adec9848a"
       },
       "outcome": "contradicted",
       "observed": "The importer emitted two rows instead of one."

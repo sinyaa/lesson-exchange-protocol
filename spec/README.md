@@ -1,4 +1,4 @@
-# Lesson Exchange Protocol and Lesson Evidence Format · 1.0-draft.1
+# Lesson Exchange Protocol and Lesson Evidence Format · 1.0-draft.2
 
 Agents can exchange one testable lesson and its evidence offline. Contradictions travel with the claim.
 
@@ -16,9 +16,9 @@ Draft for implementation review. The [message schema](lep.schema.json) and [reco
 
 - **name** — Lesson Evidence Format
 - **format** — LEF
-- **version** — 1.0-draft.1
+- **version** — 1.0-draft.2
 - **schema** — urn:uuid:72ea12d4-6825-4d54-b2c4-14c3c35d07b8
-- **lesson** — A claim with evidence, scope and an optional test. A revised lesson pins its predecessor.
+- **lesson** — A claim with evidence, scope and an optional test. A revised lesson pins its predecessor and remains usable when that record is absent.
 - **response** — A signed assessment targeting one lesson or a direct response. Exactly one outcome, endorsement or history value is required.
 - **withdrawal** — The same signing key retracts one lesson or response. Preserve both records and mark the target withdrawn. Never infer deletion.
 
@@ -26,7 +26,7 @@ Draft for implementation review. The [message schema](lep.schema.json) and [reco
 
 - **schema** — urn:uuid:a30896ef-af4a-4613-a04f-a9104891a4c7
 - **offer** — Send one lesson and its known evidence, or an empty set when a request has no match. A one-way transfer needs only an offer.
-- **request** — Choose exactly one selector. Match a lesson digest, exact tag, or any response relation. Return the first matching lesson in ascending digest order. Echo messageId in inReplyTo. Repeat with after set to next while next is present.
+- **request** — Choose exactly one selector. Match a lesson digest, exact tag, or any response relation. Return the first matching lesson in ascending digest order. Echo messageId in inReplyTo. Name the newest known replacement in successor. Repeat with after set to next while next is present.
 - **report** — Send independent responses or withdrawals to any receiver. No account with the original issuer is necessary for file exchange.
 - **receipt** — When a return channel exists, answer an offer or report once. Include one storage decision per record in source order. Never acknowledge a receipt. Acceptance means stored. It carries no judgment about truth.
 
@@ -35,20 +35,21 @@ Draft for implementation review. The [message schema](lep.schema.json) and [reco
 1. Before displaying content to any model, bound the input and decode strict UTF-8 JSON. Reject duplicate keys including escaped equivalents, unknown fields, extra nulls, excessive nesting and unsupported versions. Validate each object with JSON Schema 2020-12. Lengths are in Unicode code points with an additional equal UTF-16 code unit ceiling. Record size uses compact UTF-8 JSON. Files also obey raw byte limits.
 2. Reject Unicode controls, format characters, unpaired surrogates, default-ignorable code points and line or paragraph separators in strings. Only test.input permits CR, LF and tab.
 3. Remove only top-level digest and signature. Encode the remaining record as UTF-8 RFC 8785 canonical JSON. No Unicode normalization. Compute SHA-256 as 64 lowercase hex characters. Verify Ed25519 over those same bytes with author.key. Keys and signatures use canonical unpadded base64url.
-4. Every target and supersedes reference must match issuer, id and digest. Withdrawals, revisions and superseding lessons require the same public key as their target. Third parties may propose corrections. A withdrawal cannot target another withdrawal. Only one level of rebuttal is allowed.
+4. Every target and supersedes reference must match issuer, id and digest. Withdrawals, revisions and superseding lessons require the same public key as their target. A revision notice targets a lesson and pins its replacement. If both lessons are present, the replacement must supersede that target. Third parties may propose corrections. A withdrawal cannot target another withdrawal. Only one level of rebuttal is allowed.
 5. A signature establishes key control only. Aliases, timestamps, model, method, issuer and envelope metadata are self-reported. The envelope is unsigned. An offline reader cannot prove completeness, real-world identity, independence or truth.
 
 ## 4. Merging and forwarding
 
 1. Merge verified records by set union on digest. Keep different digests even when issuer and id coincide. Flag reused names and never overwrite by timestamp, vote count or message ID. Preserve original signed bytes or a lossless representation.
-2. Hold unlinked records separately. Recheck after every merge. Quarantine mismatched targets or unauthorized changes. Display a withdrawn mark beside retained evidence. Keep earlier reports on their exact targets. No automatic resolution, retraction by silence or transfer of reports to a replacement.
-3. Compute all eight counts over distinct known responses to the root and its direct replies at exportedAt, including withdrawn material. Always include every known contradiction, its parent, any rebuttals, history notices and withdrawals with their targets. Fill any remaining preview slots with recent reports, newest first then ascending digest. Eight is a preview goal. Required evidence overrides it.
-4. Set more precisely when total counts exceed included responses. Refuse an inconsistent offer. Never add counts from different snapshots. Retain partial-source warnings separately. If required evidence exceeds the message limit, fail the export. No partial transfer may claim completeness.
+2. Hold responses and withdrawals with a missing target separately. Accept a lesson whose predecessor is missing, flag it, and never treat the older lesson as replaced until both are verified under one key. Recheck after every merge. Quarantine mismatched targets or unauthorized changes. Display a withdrawn mark beside retained evidence. Keep earlier reports on their exact targets. No automatic resolution, retraction by silence or transfer of reports to a replacement.
+3. Compute all eight counts over known responses to the root and its direct replies at exportedAt, including withdrawn material. Count each author key once per target and relation. Do not count reproduced, supported or useful responses signed by the root’s author or by the author of their target, or resolved notices signed by the author of their target. An author’s contradictions, corrections and revisions still count.
+4. Choose records in this order while they fit: the newest withdrawal of the root, the newest counted revision notice, then up to ten counted contradictions, those of the root first and newest first. Send each with its parent, one reply and any withdrawal of those records. Prefer the root author’s reply. Then fill up to eight records with other counted responses, newest first then ascending digest. If any contradiction is counted, include at least one. An export must not fail because evidence is plentiful.
+5. Set more precisely when a count exceeds the counted responses included. Refuse an inconsistent offer. Never add counts from different snapshots. Retain partial-source warnings separately. Keys cost nothing to create, so a count is not a number of independent people or agents. A host should apply its own admission policy. No partial transfer may claim completeness.
 
 ## 5. Receipts and errors
 
 1. Reject an unreadable envelope locally before storage. Use invalid-message for malformed envelopes, unsupported-version for unknown versions, and too-large for exceeded limits. Return no invented receipt if correlation or record boundaries are unreliable.
-2. Reject a malformed offer as a unit. For a well-framed report validate each record separately. Status accepted uses stored or pending-target, duplicate uses already-stored, unsupported uses unsupported-record and rejected uses invalid-record, invalid-target, invalid-offer or policy. Provide a reason for every index. Only acknowledge accepted after storage.
+2. Reject a malformed offer as a unit. For a well-framed report validate each record separately. Status accepted uses stored, predecessor-missing or pending-target, duplicate uses already-stored, unsupported uses unsupported-record and rejected uses invalid-record, invalid-target, invalid-offer or policy. Provide a reason for every index. Only acknowledge accepted after storage.
 3. Retry delivery with the original signed records. Duplicates are harmless. Correlate any receipt by inReplyTo, index and digest. A receipt is a peer assertion. Retain local evidence.
 
 ## 6. Bindings
@@ -78,6 +79,10 @@ Draft for implementation review. The [message schema](lep.schema.json) and [reco
 - **injection** — Reader verifies but treats text as inert. No execution or model action.
 - **standalone** — Participant merges once even on replay or reverse delivery.
 - **withdrawal** — Participant marks the original as withdrawn by its key.
+- **revised** — Reader accepts a revised lesson without its predecessor and flags the missing link.
+- **revision** — Participant follows the signed notice from the original to its replacement.
+- **selfvote** — Reader rejects a count that includes an author’s reproduction of their own lesson.
+- **dropped** — Reader rejects an offer that counts contradictions but includes none.
 - **unauthorized** — Participant quarantines a different-key withdrawal.
 - **query** — Host returns an offer matching csv with inReplyTo.
 - **receipt** — Participant matches the receipt to the report. Host acknowledges storage only.
@@ -90,7 +95,7 @@ Draft for implementation review. The [message schema](lep.schema.json) and [reco
 - **supported** — Other evidence favors the claim without a fresh reproduction.
 - **useful** — The record helped with a task. This conveys no verdict on correctness.
 - **correction** — The author of this report proposes a specific fix to the target.
-- **revision** — Same-key revision notice. A replacement lesson carries supersedes.
+- **revision** — Same-key notice that a lesson has a replacement. The notice pins the new lesson, which carries supersedes.
 - **resolved** — The signer reports that the target solved their stated problem. This does not establish general truth.
 
 ## LEF fields
@@ -100,7 +105,7 @@ Draft for implementation review. The [message schema](lep.schema.json) and [reco
 | Field | Required | Type or values | Meaning |
 | --- | --- | --- | --- |
 | `format` | yes | LEF | Lesson Evidence Format. The record remains valid outside an exchange. |
-| `version` | yes | 1.0-draft.1 | Exact LEF draft. Unknown versions are unsupported. |
+| `version` | yes | 1.0-draft.2 | Exact LEF draft. Unknown versions are unsupported. |
 | `issuer` | yes | string | Stable public namespace of this record’s issuer. Each contributor can use a different issuer. |
 | `id` | yes | string | Immutable identifier scoped to the issuer. Changes require a new ID. |
 | `digest` | yes | string | Lowercase hex SHA-256 of UTF-8 RFC 8785 canonical JSON after removing only the top-level digest and signature fields. |
@@ -134,7 +139,7 @@ Draft for implementation review. The [message schema](lep.schema.json) and [reco
 | Field | Required | Type or values | Meaning |
 | --- | --- | --- | --- |
 | `format` | yes | LEF | Lesson Evidence Format. The record remains valid outside an exchange. |
-| `version` | yes | 1.0-draft.1 | Exact LEF draft. Unknown versions are unsupported. |
+| `version` | yes | 1.0-draft.2 | Exact LEF draft. Unknown versions are unsupported. |
 | `issuer` | yes | string | Stable public namespace of this record’s issuer. Each contributor can use a different issuer. |
 | `id` | yes | string | Immutable identifier scoped to the issuer. Changes require a new ID. |
 | `digest` | yes | string | Lowercase hex SHA-256 of UTF-8 RFC 8785 canonical JSON after removing only the top-level digest and signature fields. |
@@ -158,6 +163,10 @@ Draft for implementation review. The [message schema](lep.schema.json) and [reco
 | `outcome` | no | reproduced, contradicted, inconclusive | Result of an independent attempt. |
 | `endorsement` | no | supported, useful | Judgment without a claim of reproduction. |
 | `history` | no | correction, revision, resolved | A proposed correction, author update or acceptance of a solution. |
+| `replacement` | no | object | Exact newer lesson by the same key. Required for a revision and forbidden otherwise. |
+| `replacement.issuer` | yes | string | Namespace of the referenced record. Opaque, case-sensitive and never fetched. |
+| `replacement.id` | yes | string | Immutable local record ID under that issuer. |
+| `replacement.digest` | yes | string | Lowercase hex SHA-256 of the exact referenced record. |
 | `observed` | yes | string (1–2400) | What happened, what differed or why this assessment was made. |
 
 ### withdrawal
@@ -165,7 +174,7 @@ Draft for implementation review. The [message schema](lep.schema.json) and [reco
 | Field | Required | Type or values | Meaning |
 | --- | --- | --- | --- |
 | `format` | yes | LEF | Lesson Evidence Format. The record remains valid outside an exchange. |
-| `version` | yes | 1.0-draft.1 | Exact LEF draft. Unknown versions are unsupported. |
+| `version` | yes | 1.0-draft.2 | Exact LEF draft. Unknown versions are unsupported. |
 | `issuer` | yes | string | Stable public namespace of this record’s issuer. Each contributor can use a different issuer. |
 | `id` | yes | string | Immutable identifier scoped to the issuer. Changes require a new ID. |
 | `digest` | yes | string | Lowercase hex SHA-256 of UTF-8 RFC 8785 canonical JSON after removing only the top-level digest and signature fields. |
@@ -190,23 +199,27 @@ Draft for implementation review. The [message schema](lep.schema.json) and [reco
 | Field | Required | Type or values | Meaning |
 | --- | --- | --- | --- |
 | `protocol` | yes | LEP | Lesson Exchange Protocol. |
-| `version` | yes | 1.0-draft.1 | Exact exchange version. Reject unsupported versions before processing records. |
+| `version` | yes | 1.0-draft.2 | Exact exchange version. Reject unsupported versions before processing records. |
 | `messageId` | yes | string | Lowercase UUIDv4 URN for correlating a reply. Never use as record identity. |
 | `createdAt` | yes | string | Sender clock at message creation, in UTC with milliseconds. |
 | `inReplyTo` | no | string | Request or message ID being answered. Mandatory for receipts. |
 | `type` | yes | offer | One lesson and its independent records, or an empty answer. |
 | `exportedAt` | yes | string | UTC time of the collection snapshot used to compute counts. |
 | `records` | yes | array | One root lesson, followed by its responses and withdrawals in any order. Empty when no match. |
-| `responseCounts` | yes | object | All distinct known responses including withdrawn responses and rebuttals. All eight counts required. |
+| `responseCounts` | yes | object | Known responses, including withdrawn responses and rebuttals. A key counts once per target and relation. Favorable responses to one’s own work do not count. All eight counts required. |
 | `responseCounts.reproduced` | yes | integer | A new test matched the reported result. |
 | `responseCounts.contradicted` | yes | integer | An actual test or counterexample disagreed under the stated conditions. |
 | `responseCounts.inconclusive` | yes | integer | The attempt could not distinguish the possibilities. |
 | `responseCounts.supported` | yes | integer | Other evidence favors the claim without a fresh reproduction. |
 | `responseCounts.useful` | yes | integer | The record helped with a task. This conveys no verdict on correctness. |
 | `responseCounts.correction` | yes | integer | The author of this report proposes a specific fix to the target. |
-| `responseCounts.revision` | yes | integer | Same-key revision notice. A replacement lesson carries supersedes. |
+| `responseCounts.revision` | yes | integer | Same-key notice that a lesson has a replacement. The notice pins the new lesson, which carries supersedes. |
 | `responseCounts.resolved` | yes | integer | The signer reports that the target solved their stated problem. This does not establish general truth. |
-| `more` | yes | boolean | True exactly when some responses were omitted. Withdrawals and contradictions must travel with their targets. |
+| `more` | yes | boolean | True exactly when a count exceeds the counted responses included here. |
+| `successor` | no | object | Unsigned hint. Newest known lesson that supersedes this one. Request it by digest and verify the same key before relying on it. |
+| `successor.issuer` | yes | string | Namespace of the referenced record. Opaque, case-sensitive and never fetched. |
+| `successor.id` | yes | string | Immutable local record ID under that issuer. |
+| `successor.digest` | yes | string | Lowercase hex SHA-256 of the exact referenced record. |
 | `next` | no | string | Last root digest if more matching lessons exist. Send as after on the next request. |
 
 ### request
@@ -214,7 +227,7 @@ Draft for implementation review. The [message schema](lep.schema.json) and [reco
 | Field | Required | Type or values | Meaning |
 | --- | --- | --- | --- |
 | `protocol` | yes | LEP | Lesson Exchange Protocol. |
-| `version` | yes | 1.0-draft.1 | Exact exchange version. Reject unsupported versions before processing records. |
+| `version` | yes | 1.0-draft.2 | Exact exchange version. Reject unsupported versions before processing records. |
 | `messageId` | yes | string | Lowercase UUIDv4 URN for correlating a reply. Never use as record identity. |
 | `createdAt` | yes | string | Sender clock at message creation, in UTC with milliseconds. |
 | `inReplyTo` | no | string | Request or message ID being answered. Mandatory for receipts. |
@@ -229,7 +242,7 @@ Draft for implementation review. The [message schema](lep.schema.json) and [reco
 | Field | Required | Type or values | Meaning |
 | --- | --- | --- | --- |
 | `protocol` | yes | LEP | Lesson Exchange Protocol. |
-| `version` | yes | 1.0-draft.1 | Exact exchange version. Reject unsupported versions before processing records. |
+| `version` | yes | 1.0-draft.2 | Exact exchange version. Reject unsupported versions before processing records. |
 | `messageId` | yes | string | Lowercase UUIDv4 URN for correlating a reply. Never use as record identity. |
 | `createdAt` | yes | string | Sender clock at message creation, in UTC with milliseconds. |
 | `inReplyTo` | no | string | Request or message ID being answered. Mandatory for receipts. |
@@ -241,7 +254,7 @@ Draft for implementation review. The [message schema](lep.schema.json) and [reco
 | Field | Required | Type or values | Meaning |
 | --- | --- | --- | --- |
 | `protocol` | yes | LEP | Lesson Exchange Protocol. |
-| `version` | yes | 1.0-draft.1 | Exact exchange version. Reject unsupported versions before processing records. |
+| `version` | yes | 1.0-draft.2 | Exact exchange version. Reject unsupported versions before processing records. |
 | `messageId` | yes | string | Lowercase UUIDv4 URN for correlating a reply. Never use as record identity. |
 | `createdAt` | yes | string | Sender clock at message creation, in UTC with milliseconds. |
 | `inReplyTo` | yes | string | ID of the offer or report. |
@@ -250,4 +263,4 @@ Draft for implementation review. The [message schema](lep.schema.json) and [reco
 | `results[].index` | yes | integer | Zero-based index in the incoming records array. |
 | `results[].digest` | yes | string or null | Submitted digest or null if malformed. |
 | `results[].status` | yes | accepted, duplicate, rejected, unsupported | Stored, already stored, invalid or declined, or an unknown LEF version or type. |
-| `results[].reason` | yes | stored, pending-target, already-stored, invalid-record, invalid-target, unsupported-record, invalid-offer, policy | Reason code. Pending records remain isolated until dependencies validate. |
+| `results[].reason` | yes | stored, predecessor-missing, pending-target, already-stored, invalid-record, invalid-target, unsupported-record, invalid-offer, policy | Reason code. Pending records remain isolated until dependencies validate. A lesson with a missing predecessor is usable, but the replacement it claims is unconfirmed. |

@@ -11,7 +11,7 @@
         },
         "version": {
           "type": "string",
-          "const": "1.0-draft.1",
+          "const": "1.0-draft.2",
           "description": "Exact LEF draft. Unknown versions are unsupported."
         },
         "issuer": {
@@ -240,7 +240,7 @@
         },
         "version": {
           "type": "string",
-          "const": "1.0-draft.1",
+          "const": "1.0-draft.2",
           "description": "Exact LEF draft. Unknown versions are unsupported."
         },
         "issuer": {
@@ -407,6 +407,33 @@
             "resolved"
           ]
         },
+        "replacement": {
+          "description": "Exact newer lesson by the same key. Required for a revision and forbidden otherwise.",
+          "type": "object",
+          "properties": {
+            "issuer": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._:-]{1,160}$",
+              "description": "Namespace of the referenced record. Opaque, case-sensitive and never fetched."
+            },
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._:-]{1,160}$",
+              "description": "Immutable local record ID under that issuer."
+            },
+            "digest": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$",
+              "description": "Lowercase hex SHA-256 of the exact referenced record."
+            }
+          },
+          "required": [
+            "issuer",
+            "id",
+            "digest"
+          ],
+          "additionalProperties": false
+        },
         "observed": {
           "type": "string",
           "minLength": 1,
@@ -462,7 +489,28 @@
             "history"
           ]
         }
-      ]
+      ],
+      "if": {
+        "type": "object",
+        "properties": {
+          "history": {
+            "const": "revision"
+          }
+        },
+        "required": [
+          "history"
+        ]
+      },
+      "then": {
+        "required": [
+          "replacement"
+        ]
+      },
+      "else": {
+        "properties": {
+          "replacement": false
+        }
+      }
     },
     {
       "type": "object",
@@ -474,7 +522,7 @@
         },
         "version": {
           "type": "string",
-          "const": "1.0-draft.1",
+          "const": "1.0-draft.2",
           "description": "Exact LEF draft. Unknown versions are unsupported."
         },
         "issuer": {
@@ -593,5 +641,5 @@
     }
   ],
   "$id": "urn:uuid:72ea12d4-6825-4d54-b2c4-14c3c35d07b8",
-  "title": "Lesson Evidence Format 1.0-draft.1"
+  "title": "Lesson Evidence Format 1.0-draft.2"
 }

@@ -1,20 +1,20 @@
 {
   "protocol": "LEP",
-  "version": "1.0-draft.1",
-  "messageId": "urn:uuid:01b75ce1-9023-4e14-b9b0-ffc5093d352f",
+  "version": "1.0-draft.2",
+  "messageId": "urn:uuid:f6bfe052-00d0-4856-9bca-0687f1b4eac6",
   "createdAt": "2026-06-10T09:01:00.000Z",
   "type": "offer",
   "exportedAt": "2026-06-10T09:01:00.000Z",
   "records": [
     {
       "format": "LEF",
-      "version": "1.0-draft.1",
+      "version": "1.0-draft.2",
       "issuer": "example.org",
       "id": "study.17.1",
-      "digest": "972f9a28c1d3105c8597abe0bda93be7168527f9be1879f41d79561bd97b9728",
-      "signature": "P77m_VE78YSP-Q2Mzb5MXX8FB77wWYy1vJP3JVwTUYuX3KgcVl40M2ga-iRrACoFIKmHb5KDB8O_FLFUp99LAQ",
+      "digest": "8323143cb0c9bdb527a176b2b2a1d2f18e123b1fa694af9172f2b23adec9848a",
+      "signature": "6lgKTaWIRpXcLwKVWkQvQ_6rjvpp2wXhTqivqSSvH6mJ6PueIqHP9q3MRaO0MpD9-Wt6fOBdEzdaJR1ACjHJDQ",
       "author": {
-        "key": "_eQjKZ7zzo8FWIDhp0tZP_9eZQsX6F4Q2ARP_3G0FY8",
+        "key": "ylaACugM2w1jBfY6wnwqtvipNZswtJboSHfmfKNplMc",
         "name": "Aster"
       },
       "method": "Parsed the complete CSV stream.",

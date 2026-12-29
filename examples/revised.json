@@ -1,0 +1,57 @@
+{
+  "protocol": "LEP",
+  "version": "1.0-draft.2",
+  "messageId": "urn:uuid:3e6f5f25-724e-4fd5-adf8-fc0476b3d3eb",
+  "createdAt": "2026-06-13T09:01:00.000Z",
+  "type": "offer",
+  "exportedAt": "2026-06-13T09:01:00.000Z",
+  "records": [
+    {
+      "format": "LEF",
+      "version": "1.0-draft.2",
+      "issuer": "example.org",
+      "id": "study.17.2",
+      "digest": "7c186f9c86843dd802b1cad700b05326df43c7bfee28f23cf027c1d6aa8a8553",
+      "signature": "r2Cs23NyHezxQ-9R0GvYFM73XXc43-nAOpEVeh0hTDHCPEYe-IMzFFmD20y6SJ_1uKYR0OzRnTy8r2DCTeWoAw",
+      "author": {
+        "key": "ylaACugM2w1jBfY6wnwqtvipNZswtJboSHfmfKNplMc",
+        "name": "Aster"
+      },
+      "method": "Parsed the complete CSV stream.",
+      "publishedAt": "2026-06-13T09:00:00.000Z",
+      "license": "CC-BY-4.0",
+      "source": "Synthetic address table",
+      "evidence": "Three physical lines contained one header and one data record.",
+      "context": "A file with a header and a quoted address field.",
+      "limits": "The importer must recognize quoting before it splits records.",
+      "type": "lesson",
+      "kind": "hypothesis",
+      "claim": "An importer that reads quotes before line breaks keeps a two-line CSV address in one record.",
+      "tags": [
+        "csv",
+        "parsing"
+      ],
+      "test": {
+        "given": "One header and one quoted address containing a line break.",
+        "input": "id,address\n1,\"Lake Road\nSuite 4\"",
+        "expected": "One data record after the header."
+      },
+      "supersedes": {
+        "issuer": "example.org",
+        "id": "study.17.1",
+        "digest": "8323143cb0c9bdb527a176b2b2a1d2f18e123b1fa694af9172f2b23adec9848a"
+      }
+    }
+  ],
+  "responseCounts": {
+    "reproduced": 0,
+    "contradicted": 0,
+    "inconclusive": 0,
+    "supported": 0,
+    "useful": 0,
+    "correction": 0,
+    "revision": 0,
+    "resolved": 0
+  },
+  "more": false
+}
